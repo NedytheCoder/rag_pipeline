@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\nedyk\\desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\candidate.json",
+    "sha256": "75a1aad8d9b97d11f2ccd31709257ce4db092ca67aa7805fce7b294c8d070aa0",
+    "bytes": 6706
+  },
+  "artifact": {
+    "path": "C:\\Users\\nedyk\\desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\rag-repo.html",
+    "sha256": "5dc90cc8bff65869d39400c058124a95301e3c969232c61d0f08d91473559051",
+    "bytes": 1236049
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\nedyk\\Desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\rag-repo.finalize.json",
+    "summaryReceipt": "C:\\Users\\nedyk\\Desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\rag-repo.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\nedyk\\desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\rag-repo.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.4.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-20T22:12:05.521Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11232,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

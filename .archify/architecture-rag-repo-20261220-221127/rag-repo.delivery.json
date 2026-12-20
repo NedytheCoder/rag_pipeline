@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6bc8a286-c539-41bd-87ca-69fc0f63d572",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\nedyk\\desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\candidate.json",
+  "output": "C:\\Users\\nedyk\\Desktop\\rag\\.archify\\architecture-rag-repo-20261220-221127\\rag-repo.html",
+  "specification": {
+    "sha256": "75a1aad8d9b97d11f2ccd31709257ce4db092ca67aa7805fce7b294c8d070aa0",
+    "bytes": 6706
+  },
+  "artifact": {
+    "sha256": "5dc90cc8bff65869d39400c058124a95301e3c969232c61d0f08d91473559051",
+    "bytes": 1236049
+  }
+}

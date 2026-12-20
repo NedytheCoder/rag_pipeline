@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RAG pipeline: Wikipedia retrieval and answer-overlap scoring",
+    "locale": "en",
+    "output": ".archify/architecture-rag-repo-20261220-221127/rag-repo.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "hfdocs",
+      "type": "external",
+      "label": "HF documents parquet",
+      "sublabel": "easyrag-mini-wikipedia",
+      "icon": "download",
+      "detail": "pd.read_parquet over hf://datasets/philschmid/easyrag-mini-wikipedia/documents/full-00000-of-00001.parquet"
+    },
+    {
+      "id": "prep",
+      "type": "backend",
+      "label": "Corpus prep",
+      "sublabel": "Dedupe, index as IDs",
+      "icon": "filter",
+      "tag": "notebook",
+      "detail": "drop_duplicates() on the DataFrame; the pandas index becomes string chunk IDs and the document column becomes the text list. Whole documents are embedded: config.py chunk sizes are not used."
+    },
+    {
+      "id": "sbert",
+      "type": "backend",
+      "label": "SBERT encoder",
+      "sublabel": "all-MiniLM-L6-v2, local",
+      "icon": "ai",
+      "tag": "notebook",
+      "detail": "sentence-transformers model loaded once and used for both the corpus (sbert.encode(documents)) and the query (sbert.encode(query))."
+    },
+    {
+      "id": "indexer",
+      "type": "backend",
+      "label": "Collection rebuild",
+      "sublabel": "Drop if exists, then add",
+      "icon": "sync",
+      "tag": "notebook",
+      "detail": "Loops list_collections(); if za-collection exists it is deleted, then recreated and filled with ids, embeddings and documents in one add()."
+    },
+    {
+      "id": "chroma",
+      "type": "database",
+      "label": "Chroma the_bank/",
+      "sublabel": "za-collection: SQLite + HNSW",
+      "detail": "chromadb.PersistentClient(path=\"the_bank\"): chroma.sqlite3 plus per-segment HNSW files. Replaces the older chroma/ folder, now deleted from the working tree."
+    },
+    {
+      "id": "query",
+      "type": "frontend",
+      "label": "Query cell",
+      "sublabel": "Hardcoded question, top 5",
+      "icon": "search",
+      "tag": "notebook",
+      "detail": "query = \"How many long was Lincoln's formal education?\"; collection.query(query_embeddings=..., n_results=5)."
+    },
+    {
+      "id": "clean",
+      "type": "backend",
+      "label": "Hit normalizer",
+      "sublabel": "Lowercase, strip stopwords",
+      "icon": "filter",
+      "tag": "notebook",
+      "detail": "Removes punctuation, lowercases, drops a hand-written stopword set and zips the result with Chroma IDs into results = [(id, [text])]."
+    },
+    {
+      "id": "hfq",
+      "type": "external",
+      "label": "HF questions parquet",
+      "sublabel": "Question + ground_truth",
+      "icon": "download",
+      "detail": "Same dataset, questions/full split (mini_100 also listed)."
+    },
+    {
+      "id": "qa",
+      "type": "backend",
+      "label": "Answer set prep",
+      "sublabel": "Normalize, drop yes/no",
+      "icon": "doc",
+      "tag": "notebook",
+      "detail": "Lowercases ground_truth, strips '.' from short answers, keeps only factoid rows (not yes/no) and builds q_and_a_items (index, question, answer)."
+    },
+    {
+      "id": "rr",
+      "type": "backend",
+      "label": "rr() scorer",
+      "sublabel": "Answer-word overlap per rank",
+      "icon": "chart",
+      "tag": "notebook",
+      "emphasis": true,
+      "detail": "For each ranked hit: share of answer words found in the cleaned text. Prints a list of (rank, score); nothing is stored."
+    },
+    {
+      "id": "qscript",
+      "type": "backend",
+      "label": "questions.py",
+      "sublabel": "Standalone: prints questions",
+      "icon": "terminal"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "rag_pipeline_original_data.ipynb (one kernel)",
+      "wraps": [
+        "prep",
+        "sbert",
+        "indexer",
+        "query",
+        "clean",
+        "qa",
+        "rr"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "hfdocs",
+      "to": "prep",
+      "label": "Wikipedia passages",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "prep",
+      "to": "sbert",
+      "label": "Document texts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "sbert",
+      "to": "indexer",
+      "label": "384-d embeddings",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "prep",
+      "to": "indexer",
+      "label": "IDs + texts"
+    },
+    {
+      "id": "c5",
+      "from": "indexer",
+      "to": "chroma",
+      "label": "Recreate + add",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c6",
+      "from": "query",
+      "to": "sbert",
+      "label": "Encode question"
+    },
+    {
+      "id": "c7",
+      "from": "query",
+      "to": "chroma",
+      "label": "Nearest 5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c8",
+      "from": "chroma",
+      "to": "query",
+      "label": "IDs + documents"
+    },
+    {
+      "id": "c9",
+      "from": "query",
+      "to": "clean",
+      "label": "Raw hits"
+    },
+    {
+      "id": "c10",
+      "from": "clean",
+      "to": "rr",
+      "label": "Ranked (id, text)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c11",
+      "from": "hfq",
+      "to": "qa",
+      "label": "Q&A rows"
+    },
+    {
+      "id": "c12",
+      "from": "qa",
+      "to": "rr",
+      "label": "Factoid answers (not wired)",
+      "variant": "dashed",
+      "detail": "q_and_a_items is built, but rr() is currently called with the literal answer \"18 months\" for the single hardcoded query."
+    },
+    {
+      "id": "c13",
+      "from": "hfq",
+      "to": "qscript",
+      "label": "Read full split"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Evaluation is one query so far",
+      "items": [
+        "rr() scores only the hardcoded Lincoln query against \"18 months\".",
+        "The factoid Q&A list is built but not yet looped through retrieval."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "In the repo but not on the path",
+      "items": [
+        "config.py (chunk 200 / overlap 50) and helpers.py IDs are never imported.",
+        "main.py is a stub; gradio, openai and langchain are installed but unused, so no answer is generated.",
+        "data/ person notes (git-ignored) and template.md are not indexed."
+      ]
+    }
+  ]
+}
